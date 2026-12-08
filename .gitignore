@@ -1,0 +1,40 @@
+# Secrets
+.env
+*.key
+secrets.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Large / reproducible raw data (regenerate with the ingestion modules)
+data/raw/nvd/*
+data/raw/epss/*
+data/raw/kev/*
+!data/raw/nvd/.gitkeep
+!data/raw/epss/.gitkeep
+!data/raw/kev/.gitkeep
+
+# Processed artifacts are reproducible; keep only the small curated business CSV tracked
+data/processed/*.parquet
+!data/processed/.gitkeep
+
+# Manually curated, verified business-impact data MUST be tracked
+!data/raw/business_impact/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+logs/
+*.log
+
+# Sample data and sample-mode outputs (validation only; never findings)
+data/external/claude-samples/
+data/external/full/
+data/processed/_sample_validation/

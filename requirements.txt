@@ -1,0 +1,30 @@
+# Cyber Risk Intelligence - runtime and development dependencies
+# Python >= 3.11 required.
+
+# Data engineering
+pandas>=2.2
+numpy>=1.26
+requests>=2.31
+pyarrow>=15.0
+PyYAML>=6.0
+
+# Data science
+scipy>=1.12
+scikit-learn>=1.4
+matplotlib>=3.8
+seaborn>=0.13
+
+# Visualization / dashboard
+plotly>=5.20
+streamlit>=1.68   # tested with 1.68.0 (uses width="stretch")
+
+# Notebooks
+jupyterlab>=4.0
+jupyter-core>=5.7
+ipykernel>=6.29
+nbformat>=5.10
+nbclient>=0.10
+nbconvert>=7.16
+
+# Quality assurance
+pytest>=8.0

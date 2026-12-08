@@ -1,0 +1,28 @@
+{
+  "mode": "full",
+  "files": {
+    "nvd": "nvd_cves_90d.jsonl",
+    "kev": "known_exploited_vulnerabilities.json",
+    "epss": "epss_scores-2026-12-03.csv",
+    "ibm_statistics": "ibm_breach_statistics.csv",
+    "ibm_validation": "extraction_validation.csv",
+    "verizon_validation": "verizon_extraction_validation.csv"
+  },
+  "nvd": {
+    "records": 50166,
+    "unique_ids": 50166,
+    "invalid_cve_ids": 0,
+    "unparseable_jsonl_lines": 0
+  },
+  "kev": {
+    "records": 1811,
+    "unique_ids": 1811,
+    "partial_sample": false
+  },
+  "epss": {
+    "records": 418178,
+    "snapshot_score_date": "2026-12-03T12:00:22Z",
+    "model_version": "v2026.06.15"
+  },
+  "download_errors": []
+}

@@ -1,0 +1,112 @@
+# Cyber Risk Intelligence - central configuration.
+# All tunable assumptions live here. Never place API keys in this file.
+
+project:
+  name: "Cyber Risk Intelligence"
+  version: "0.1.0"
+  random_seed: 42
+
+paths:
+  raw_nvd: "data/raw/nvd"
+  raw_kev: "data/raw/kev"
+  raw_epss: "data/raw/epss"
+  raw_business: "data/raw/business_impact"
+  processed: "data/processed"
+  external: "data/external"
+  logs: "logs"
+
+sources:
+  nvd:
+    base_url: "https://services.nvd.nist.gov/rest/json/cves/2.0"
+    api_key_env_var: "NVD_API_KEY"   # export NVD_API_KEY=... (optional but recommended)
+    lookback_days: 90                # historical window (published date)
+    results_per_page: 2000           # NVD maximum
+    max_window_days: 120             # NVD limits date-range queries to 120 days
+    # NVD public rate limits: 5 req / 30 s without key, 50 req / 30 s with key.
+    sleep_seconds_no_key: 6.5
+    sleep_seconds_with_key: 0.7
+    max_retries: 5
+    backoff_factor: 2.0
+    timeout_seconds: 60
+  kev:
+    url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    timeout_seconds: 60
+    max_retries: 3
+  epss:
+    url: "https://epss.empiricalsecurity.com/epss_scores-current.csv.gz"
+    timeout_seconds: 120
+    max_retries: 3
+
+scoring:
+  # Experimental initial weights (NOT empirically optimal). Must sum to 1.0.
+  weights:
+    cvss: 0.30
+    epss: 0.30
+    kev: 0.40
+  scenarios:
+    model_a_cvss_only:   {cvss: 1.0, epss: 0.0, kev: 0.0}
+    model_b_cvss_epss:   {cvss: 0.5, epss: 0.5, kev: 0.0}
+    model_c_full:        {cvss: 0.3, epss: 0.3, kev: 0.4}
+  cvss_version_preference: ["3.1", "3.0"]   # v4.0 preserved but never mixed in
+  # Lower bounds (inclusive) of experimental visualization categories.
+  thresholds:
+    critical: 80.0
+    high: 60.0
+    medium: 40.0
+
+dashboard:
+  title: "Cyber Risk Intelligence"
+  subtitle: "An Exploratory Data-Driven Approach to Cybersecurity Risk Prioritization"
+  default_top_n: 50
+  colors:
+    background: "#0B1026"
+    surface: "#141B3A"
+    text: "#E6EAF5"
+    accent_blue: "#4C9AFF"
+    accent_cyan: "#22D3EE"
+    accent_violet: "#8B5CF6"
+    accent_orange: "#FB923C"
+    risk:
+      Critical: "#EF4444"
+      High: "#F97316"
+      Medium: "#FACC15"
+      Low: "#22C55E"
+      Unclassified: "#9CA3AF"
+
+# ---------------------------------------------------------------------------------------------
+# Notebook data sources. Switch mode WITHOUT editing notebooks:
+#   - edit notebooks.data_mode below, or
+#   - set the environment variable CRI_DATA_MODE=samples|full before starting Jupyter.
+# "samples" = small real samples used only to VALIDATE CODE (never research findings).
+# "full"    = complete datasets (place files under notebooks.full.root, or run the ingestion CLIs).
+# Each entry is a list of glob patterns (first match wins; latest filename if several).
+# ---------------------------------------------------------------------------------------------
+notebooks:
+  data_mode: "full"
+  min_group_size: 10            # minimum observations per group for statistical tests
+  min_samples_for_synthetic_fallback: 30   # (samples mode only) see notebook_support.ensure_cross_source_signal
+  out_dirs:
+    samples: "data/processed/_sample_validation"   # git-ignored; never mixed with real outputs
+    full: "data/processed"
+  samples:
+    root: "data/external/claude-samples"
+    nvd: ["nvd_cves_90d.sample.jsonl", "nvd_cves_90d.sample.json"]
+    kev: ["known_exploited_vulnerabilities.sample.json"]
+    epss: ["epss_scores-*.sample.csv"]
+    ibm_statistics: ["ibm_breach_statistics.sample.csv"]
+    ibm_validation: ["extraction_validation.sample.csv"]
+    verizon_dir: "."
+    verizon_pattern: "verizon_*.sample.csv"
+    verizon_validation: ["verizon_extraction_validation.sample.csv"]
+  full:
+    root: "data/external/full"
+    nvd: ["nvd_cves_90d.jsonl", "nvd_cves_90d.json"]
+    kev: ["known_exploited_vulnerabilities.json"]
+    epss: ["epss_scores-*.csv", "epss_scores-*.csv.gz"]
+    ibm_statistics: ["ibm_breach_statistics.csv"]
+    ibm_validation: ["extraction_validation.csv"]
+    verizon_dir: "."
+    verizon_pattern: "verizon_*.csv"
+    verizon_validation: ["verizon_extraction_validation.csv"]
+    # Fallback for NVD/KEV/EPSS in full mode: outputs of `python -m src.ingestion.<nvd|kev|epss>`
+    use_raw_dirs_fallback: true
